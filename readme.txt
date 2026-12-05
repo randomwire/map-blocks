@@ -95,6 +95,7 @@ Mapbox is a third-party service operated by Mapbox, Inc.
 
 = 2.4.0 =
 * New **Route Map** block: choose or upload a GPX, KML or GeoJSON file in the editor and it draws the routes and places on a Mapbox map, with places that cluster where dense (as in Category Map and Archive Map), popups for named places, distance and height stats, an elevation profile (when the file has heights) that follows along the map as you hover, and an optional download link.
+* China: places in Google My Maps exports inside mainland China are moved from Google's GCJ-02 grid to WGS-84 so they line up with the map.
 * Uploads: allow `.gpx`, `.kml` and `.geojson` files in the Media Library, checking that their content matches.
 * The plugin converts each route file once into a lighter GeoJSON copy kept beside the upload (lines simplified to about 3 m) and caches its stats.
 * Development: the blocks' source now lives in `src/` and is built with `@wordpress/scripts` into `build/`.

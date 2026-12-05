@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const MAP_BLOCKS_ROUTE_META      = '_map_blocks_route';
-const MAP_BLOCKS_ROUTE_FORMAT    = 4; // Bump to rebuild every cached route after a parser change.
+const MAP_BLOCKS_ROUTE_FORMAT    = 5; // Bump to rebuild every cached route after a parser change.
 const MAP_BLOCKS_ROUTE_TOLERANCE = 3; // Metres; line simplification for drawing.
 
 /**
@@ -275,12 +275,144 @@ function map_blocks_route_kml_coords( $text ) {
 }
 
 /**
+ * Google My Maps writes its own style IDs ("icon-1899-0288D1-nodesc-normal", "line-000000-1200-...").
+ *
+ * @param DOMDocument $doc Parsed KML.
+ * @return bool
+ */
+function map_blocks_route_is_my_maps( $doc ) {
+	foreach ( $doc->getElementsByTagNameNS( '*', 'Style' ) as $style ) {
+		if ( preg_match( '/^(icon|line|poly)-[0-9A-F]{4,6}-/i', $style->getAttribute( 'id' ) ) || preg_match( '/^(icon|line|poly)-\d+-[0-9A-F]{6}/i', $style->getAttribute( 'id' ) ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Inside mainland China, where Google's maps use the GCJ-02 grid (offset by up to ~500 m from GPS
+ * and from OpenStreetMap/Mapbox). A coarse outline made of boxes, minus Taiwan, Hong Kong, Macau and
+ * neighbouring countries that the boxes clip; good enough to decide whether a place needs moving.
+ *
+ * @param float $lng Longitude.
+ * @param float $lat Latitude.
+ * @return bool
+ */
+function map_blocks_route_in_mainland_china( $lng, $lat ) {
+	// [north, west, south, east]
+	$inside  = array(
+		array( 49.2204, 79.4462, 42.8899, 96.3300 ),
+		array( 54.1415, 109.6872, 39.3742, 135.0002 ),
+		array( 42.8899, 73.1246, 29.5297, 124.1433 ),
+		array( 29.5297, 82.9684, 26.7186, 97.0352 ),
+		array( 29.5297, 97.0253, 20.4141, 124.3674 ),
+		array( 20.4141, 107.9758, 17.8715, 111.7441 ),
+	);
+	$outside = array(
+		array( 25.3986, 119.9213, 21.7850, 122.4976 ), // Taiwan
+		array( 22.5100, 113.8300, 22.1500, 114.4400 ), // Hong Kong
+		array( 22.2200, 113.5200, 22.1000, 113.6100 ), // Macau
+		array( 22.2840, 101.8652, 20.0988, 106.6650 ), // Laos, Vietnam
+		array( 21.5422, 106.4525, 20.4878, 108.0510 ), // Vietnam
+		array( 55.8175, 109.0323, 50.3257, 119.1270 ), // Mongolia, Russia
+		array( 55.8175, 127.4568, 49.5574, 137.0227 ), // Russia
+		array( 44.8922, 131.2662, 42.5692, 137.0227 ), // Russia, North Korea
+	);
+	$in = function ( $boxes ) use ( $lng, $lat ) {
+		foreach ( $boxes as $b ) {
+			if ( $lat <= $b[0] && $lat >= $b[2] && $lng >= $b[1] && $lng <= $b[3] ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	return $in( $inside ) && ! $in( $outside );
+}
+
+/**
+ * WGS-84 -> GCJ-02, the standard published transform (the same one the Chongqing walking map uses).
+ *
+ * @param float $lng Longitude.
+ * @param float $lat Latitude.
+ * @return float[] [lng, lat]
+ */
+function map_blocks_route_wgs_to_gcj( $lng, $lat ) {
+	$a   = 6378245.0;
+	$ee  = 0.00669342162296594323;
+	$x   = $lng - 105.0;
+	$y   = $lat - 35.0;
+	$pi  = M_PI;
+	$dlat = -100.0 + 2.0 * $x + 3.0 * $y + 0.2 * $y * $y + 0.1 * $x * $y + 0.2 * sqrt( abs( $x ) );
+	$dlat += ( 20.0 * sin( 6.0 * $x * $pi ) + 20.0 * sin( 2.0 * $x * $pi ) ) * 2.0 / 3.0;
+	$dlat += ( 20.0 * sin( $y * $pi ) + 40.0 * sin( $y / 3.0 * $pi ) ) * 2.0 / 3.0;
+	$dlat += ( 160.0 * sin( $y / 12.0 * $pi ) + 320 * sin( $y * $pi / 30.0 ) ) * 2.0 / 3.0;
+	$dlng = 300.0 + $x + 2.0 * $y + 0.1 * $x * $x + 0.1 * $x * $y + 0.1 * sqrt( abs( $x ) );
+	$dlng += ( 20.0 * sin( 6.0 * $x * $pi ) + 20.0 * sin( 2.0 * $x * $pi ) ) * 2.0 / 3.0;
+	$dlng += ( 20.0 * sin( $x * $pi ) + 40.0 * sin( $x / 3.0 * $pi ) ) * 2.0 / 3.0;
+	$dlng += ( 150.0 * sin( $x / 12.0 * $pi ) + 300.0 * sin( $x / 30.0 * $pi ) ) * 2.0 / 3.0;
+	$rad   = $lat / 180.0 * $pi;
+	$magic = 1 - $ee * sin( $rad ) * sin( $rad );
+	$sqrt  = sqrt( $magic );
+	$dlat  = ( $dlat * 180.0 ) / ( ( $a * ( 1 - $ee ) ) / ( $magic * $sqrt ) * $pi );
+	$dlng  = ( $dlng * 180.0 ) / ( $a / $sqrt * cos( $rad ) * $pi );
+	return array( $lng + $dlng, $lat + $dlat );
+}
+
+/**
+ * GCJ-02 -> WGS-84 by iterating the forward transform (accurate to well under a metre).
+ *
+ * @param float[] $p [lng, lat(, ele)].
+ * @return float[]
+ */
+function map_blocks_route_gcj_to_wgs( $p ) {
+	$w = array( $p[0], $p[1] );
+	for ( $i = 0; $i < 5; $i++ ) {
+		$g    = map_blocks_route_wgs_to_gcj( $w[0], $w[1] );
+		$w[0] -= $g[0] - $p[0];
+		$w[1] -= $g[1] - $p[1];
+	}
+	$p[0] = round( $w[0], 7 );
+	$p[1] = round( $w[1], 7 );
+	return $p;
+}
+
+/**
  * KML: every Placemark's Points, LineStrings and gx:Tracks (MultiGeometry included). Polygons are skipped.
+ * Google My Maps files have places in mainland China on Google's GCJ-02 grid; those are moved back
+ * to WGS-84 so they sit right on the Mapbox map. (GPX from a GPS is WGS-84 already and is left alone.)
  *
  * @param DOMDocument $doc Parsed file.
  * @return array
  */
 function map_blocks_route_read_kml( $doc ) {
+	$out = map_blocks_route_read_kml_raw( $doc );
+	if ( map_blocks_route_is_my_maps( $doc ) ) {
+		$moved = 0;
+		$fix   = function ( $p ) use ( &$moved ) {
+			if ( map_blocks_route_in_mainland_china( $p[0], $p[1] ) ) {
+				$moved++;
+				return map_blocks_route_gcj_to_wgs( $p );
+			}
+			return $p;
+		};
+		foreach ( $out['lines'] as $i => $line ) {
+			$out['lines'][ $i ] = array_map( $fix, $line );
+		}
+		foreach ( $out['points'] as $i => $pt ) {
+			$out['points'][ $i ] = $fix( $pt );
+		}
+		$out['china_corrected'] = $moved;
+	}
+	return $out;
+}
+
+/**
+ * KML reader (no grid correction).
+ *
+ * @param DOMDocument $doc Parsed file.
+ * @return array
+ */
+function map_blocks_route_read_kml_raw( $doc ) {
 	$out = array( 'lines' => array(), 'line_names' => array(), 'route_ids' => array(), 'points' => array() );
 	foreach ( $doc->getElementsByTagNameNS( '*', 'Placemark' ) as $k => $pm ) {
 		$name = map_blocks_route_child_text( $pm, 'name' );
@@ -792,6 +924,7 @@ function map_blocks_route_build( $path ) {
 			'routes'    => count( $networks ),
 			'one_route' => $networks && $main_len >= 0.9 * $total,
 			'points'    => count( $data['points'] ),
+			'china_corrected' => (int) ( $data['china_corrected'] ?? 0 ), // Positions moved from GCJ-02 to WGS-84.
 			'main'      => $summary( $main ),
 			'all'       => $summary( array_keys( $data['lines'] ) ),
 			'bounds'    => $bounds,
