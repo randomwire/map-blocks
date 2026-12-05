@@ -3,9 +3,9 @@ Contributors: randomwire
 Donate link: https://ko-fi.com/randomwire
 Tags: gutenberg, blocks, maps, leaflet, acf
 Requires at least: 6.5
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,11 @@ Mapbox is a third-party service operated by Mapbox, Inc.
 3. Settings page for Mapbox token
 
 == Changelog ==
+
+= 2.4.1 =
+* Updated the bundled Plugin Update Checker library to 6.0 (newer Markdown parser for release notes, a security precaution).
+* Tested with WordPress 7.1.
+* Packaging uses the current shared build script.
 
 = 2.4.0 =
 * New **Route Map** block: choose or upload a GPX, KML or GeoJSON file in the editor and it draws the routes and places on a Mapbox map, with places that cluster where dense (as in Category Map and Archive Map), popups for named places, distance and height stats, an elevation profile (when the file has heights) that follows along the map as you hover, and an optional download link.
