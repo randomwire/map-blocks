@@ -1,0 +1,15 @@
+.map-blocks-route-editor {
+	padding: 1em 1.25em;
+	border: 1px dashed #ccc;
+	background: #f6f7f7;
+	line-height: 1.6;
+
+	&__file {
+		color: #555;
+	}
+
+	&__hint {
+		color: #757575;
+		font-size: 0.85em;
+	}
+}

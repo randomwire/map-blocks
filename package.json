@@ -1,0 +1,20 @@
+{
+  "name": "map-blocks",
+  "version": "2.4.0",
+  "description": "Gutenberg blocks for displaying maps using Advanced Custom Fields and Leaflet",
+  "author": "David Gilbert",
+  "homepage": "https://github.com/randomwire/map-blocks",
+  "license": "GPL-2.0-or-later",
+  "private": true,
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "lint:js": "wp-scripts lint-js src",
+    "format": "wp-scripts format src",
+    "package": "./build.sh"
+  },
+  "devDependencies": {
+    "@babel/runtime": "^7.29.2",
+    "@wordpress/scripts": "^32.0.0"
+  }
+}

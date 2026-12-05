@@ -4,7 +4,7 @@ Gutenberg blocks for displaying maps using Advanced Custom Fields and Leaflet.
 
 ## Requirements
 
-- WordPress 6.0+
+- WordPress 6.5+
 - PHP 7.4+
 - Advanced Custom Fields (Pro or Free), 6.0+
 - Mapbox API token (free at [mapbox.com](https://mapbox.com))
@@ -15,6 +15,17 @@ Gutenberg blocks for displaying maps using Advanced Custom Fields and Leaflet.
 - **Post Map** — display a map with a single pin for an individual post
 - **Category Map** — show all posts in a category on a clustered map (renders on category archive pages; auto-focuses on the densest cluster of pins)
 - **Archive Map** — show every post that has a location on a single clustered map
+- **Route Map** — draw routes and places from a GPX, KML or GeoJSON file in the Media Library: popups for named places, distance and height stats, an elevation profile (when the file has heights) and a download link. Doesn't use ACF; needs only the Mapbox token.
+
+### Route Map notes
+
+- GPX: tracks are drawn; routes are used only when the file has no track (so a file holding both doesn't draw the line twice); waypoints become places.
+- KML (e.g. a Google My Maps export from `https://www.google.com/maps/d/kml?mid=MAP_ID&forcekml=1`): every placemark's points, lines and `gx:Track`s. Polygons, styles and KMZ files aren't supported; all lines use the block's colour.
+- GeoJSON: Point, MultiPoint, LineString and MultiLineString features, with `name`/`title` and `description` properties.
+- China: Google My Maps KML files (recognised by their style IDs) have places in mainland China on Google's GCJ-02 grid, which sits up to ~500 m off GPS and Mapbox. Those positions are converted back to WGS-84 automatically. GPX/GeoJSON and other KML files, and Hong Kong, Macau and Taiwan, are left as they are.
+- Places cluster where dense, using the same Supercluster settings and styles as Category Map and Archive Map.
+- Distance, heights and the elevation profile describe one route. Lines from the same track/placemark/feature, or whose ends meet within 50 m (e.g. a pilgrimage drawn stage by stage), are joined into routes. With the block's **Distance and heights** setting on *Automatic*, they show only when the longest route is at least 90% of the total length (its own figures are used, so a short spur doesn't count); *Always* shows them for several routes, totalled; *Never* hides them.
+- The first time a file is shown, the plugin writes a lighter copy beside it (`<file>.map-blocks.geojson`) and caches its stats in the attachment's `_map_blocks_route` meta. Both are rebuilt when the file changes and removed with the attachment.
 
 ## Setup
 
