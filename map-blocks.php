@@ -2,9 +2,9 @@
 /**
  * Plugin Name:       Map Blocks
  * Plugin URI:        https://github.com/randomwire/map-blocks
- * Description:       Gutenberg blocks for displaying maps using Advanced Custom Fields and Leaflet.
- * Version:           2.3.2
- * Requires at least: 6.0
+ * Description:       Gutenberg blocks for displaying maps using Advanced Custom Fields and Leaflet, and routes from GPX, KML or GeoJSON files.
+ * Version:           2.4.0
+ * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  advanced-custom-fields
  * Author:            David Gilbert
@@ -23,7 +23,10 @@ if (! defined('ABSPATH')) {
 require_once __DIR__ . '/includes/updater.php';
 randomwire_init_github_updater( __FILE__ );
 
-define('MAP_BLOCKS_VERSION', '2.3.2');
+define('MAP_BLOCKS_VERSION', '2.4.0');
+define('MAP_BLOCKS_FILE', __FILE__);
+
+require_once __DIR__ . '/includes/route-data.php';
 
 function map_blocks_register() {
 	// Enqueue lib assets
@@ -40,10 +43,19 @@ function map_blocks_register() {
 		'1.0.0'
 	);
 
+	// Route Map styles
+	wp_register_style(
+		'map-blocks-route',
+		plugins_url('/lib/route-map.css', __FILE__),
+		array('lib-css-map-blocks'),
+		MAP_BLOCKS_VERSION . '.' . filemtime(__DIR__ . '/lib/route-map.css')
+	);
+
 	// Register blocks
 	register_block_type( __DIR__ . '/build/post-map');
 	register_block_type( __DIR__ . '/build/cat-map');
 	register_block_type( __DIR__ . '/build/archive-map');
+	register_block_type( __DIR__ . '/build/route-map');
 }
 
 function map_blocks_get_leaflet_url() {

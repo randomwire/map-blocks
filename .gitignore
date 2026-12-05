@@ -10,3 +10,4 @@ dist/
 .claude/
 Thumbs.db
 *.log
+node_modules/

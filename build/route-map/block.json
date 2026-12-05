@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "map-blocks/route-map",
+  "title": "Route Map",
+  "category": "embed",
+  "icon": "location-alt",
+  "description": "Draw a route and places from a GPX, KML or GeoJSON file, with stats, an elevation profile and a download link.",
+  "keywords": [
+    "map",
+    "gpx",
+    "kml",
+    "geojson",
+    "route",
+    "track",
+    "hike"
+  ],
+  "textdomain": "map-blocks",
+  "attributes": {
+    "attachmentId": {
+      "type": "integer"
+    },
+    "height": {
+      "type": "number",
+      "default": 480
+    },
+    "lineColor": {
+      "type": "string",
+      "default": "#d33"
+    },
+    "statsMode": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "always",
+        "never"
+      ],
+      "default": "auto"
+    },
+    "showElevation": {
+      "type": "boolean",
+      "default": true
+    },
+    "allowDownload": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ],
+    "html": false
+  },
+  "editorScript": "file:./index.js",
+  "style": [
+    "lib-css-map-blocks",
+    "lib-css-map-blocks-cluster",
+    "map-blocks-route"
+  ],
+  "render": "file:./render.php",
+  "editorStyle": "file:./index.css"
+}

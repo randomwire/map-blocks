@@ -2,10 +2,10 @@
 Contributors: randomwire
 Donate link: https://ko-fi.com/randomwire
 Tags: gutenberg, blocks, maps, leaflet, acf
-Requires at least: 6.0
+Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.3.2
+Stable tag: 2.4.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,11 +13,12 @@ Gutenberg blocks for displaying maps using Advanced Custom Fields and Leaflet.
 
 == Description ==
 
-Map Blocks provides three custom Gutenberg blocks for displaying interactive maps:
+Map Blocks provides four custom Gutenberg blocks for displaying interactive maps:
 
 * **Post Map** - Display a map for a single post with ACF location field
 * **Category Map** - Show all posts in a category on a clustered map (auto-focuses on the densest cluster of pins)
 * **Archive Map** - Display all posts with location data on a map
+* **Route Map** - Draw routes and places from a GPX, KML or GeoJSON file, with stats, an elevation profile and a download link (no ACF needed)
 
 **Requirements:**
 
@@ -91,6 +92,13 @@ Mapbox is a third-party service operated by Mapbox, Inc.
 3. Settings page for Mapbox token
 
 == Changelog ==
+
+= 2.4.0 =
+* New **Route Map** block: choose or upload a GPX, KML or GeoJSON file in the editor and it draws the routes and places on a Mapbox map, with places that cluster where dense (as in Category Map and Archive Map), popups for named places, distance and height stats, an elevation profile (when the file has heights) that follows along the map as you hover, and an optional download link.
+* Uploads: allow `.gpx`, `.kml` and `.geojson` files in the Media Library, checking that their content matches.
+* The plugin converts each route file once into a lighter GeoJSON copy kept beside the upload (lines simplified to about 3 m) and caches its stats.
+* Development: the blocks' source now lives in `src/` and is built with `@wordpress/scripts` into `build/`.
+* Requires WordPress 6.5 or later (for script modules).
 
 = 2.3.2 =
 * Category Map: auto-focus the initial view on the densest area of pins (outlier-robust), replacing the category `map`/`zoom_level` fields. A single far-flung related post no longer zooms the whole map out; all pins remain on the map.
