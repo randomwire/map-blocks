@@ -3,7 +3,7 @@
  * Plugin Name:       Map Blocks
  * Plugin URI:        https://github.com/randomwire/map-blocks
  * Description:       Gutenberg blocks for displaying maps using Advanced Custom Fields and Leaflet, and routes from GPX, KML or GeoJSON files.
- * Version:           2.4.0
+ * Version:           2.4.1
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  advanced-custom-fields
@@ -23,7 +23,7 @@ if (! defined('ABSPATH')) {
 require_once __DIR__ . '/includes/updater.php';
 randomwire_init_github_updater( __FILE__ );
 
-define('MAP_BLOCKS_VERSION', '2.4.0');
+define('MAP_BLOCKS_VERSION', '2.4.1');
 define('MAP_BLOCKS_FILE', __FILE__);
 
 require_once __DIR__ . '/includes/route-data.php';

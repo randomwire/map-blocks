@@ -1,6 +1,6 @@
 {
   "name": "map-blocks",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Gutenberg blocks for displaying maps using Advanced Custom Fields and Leaflet",
   "author": "David Gilbert",
   "homepage": "https://github.com/randomwire/map-blocks",
